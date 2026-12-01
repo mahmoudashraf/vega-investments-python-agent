@@ -1,0 +1,42 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "vega-investments-python-agent"
+version = "0.1.0"
+description = "A scoped Python AI agent for the existing Vega onboarding demonstration"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+  "fastapi>=0.120,<1",
+  "uvicorn>=0.35,<1",
+  "pydantic-settings>=2.10,<3",
+  "httpx>=0.28,<1",
+  "PyJWT[crypto]>=2.10,<3",
+  "langchain>=1.2,<2",
+  "langgraph>=1,<2",
+  "langchain-openai>=1,<2",
+  "langgraph-checkpoint-sqlite>=3.0.1,<4",
+]
+
+[dependency-groups]
+dev = ["pytest>=8,<10", "pytest-asyncio>=1,<2", "ruff>=0.12,<1", "mypy>=1.15,<2"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/vega_agent"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+
+[tool.ruff]
+target-version = "py313"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.mypy]
+python_version = "3.13"
+strict = true
