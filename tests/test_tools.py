@@ -93,3 +93,27 @@ async def test_cancellation_prevents_callback(credentials):
             await execute("vega_update_application", {"currency": "GBP"}, ctx, "tool-1")
     finally:
         await ctx.client.aclose()
+
+
+@pytest.mark.parametrize(
+    "response",
+    [
+        httpx.Response(200, text="not json"),
+        httpx.Response(200, json={"success": True, "data": None}),
+    ],
+)
+async def test_unreadable_write_result_stops_without_repair_or_replay(credentials, response):
+    calls = []
+
+    def handler(req):
+        calls.append(req.method)
+        return response
+
+    ctx = context(credentials, handler)
+    try:
+        with pytest.raises(GoalStopped):
+            await execute("vega_update_application", {"currency": "GBP"}, ctx, "write-one")
+        assert calls == ["POST"]
+        assert ctx.repairs == 0
+    finally:
+        await ctx.client.aclose()

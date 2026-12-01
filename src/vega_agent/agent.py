@@ -84,23 +84,14 @@ async def measure_model(request: Any, handler: Any) -> Any:
 async def repair_arguments(request: Any, handler: Any) -> Any:
     context: RunContext = request.runtime.context
     context.check()
-    try:
-        result = await handler(request)
-        if isinstance(result, ToolMessage) and result.status == "error":
-            context.repairs += 1
-            if context.repairs > context.max_repairs:
-                raise GoalStopped("The validation-repair allowance was reached")
-        return result
-    except (TypeError, ValueError) as exc:
+    # LangGraph turns invocation/schema errors into ToolMessages. Unknown transport
+    # or business-code exceptions must not be mislabelled as repairable arguments.
+    result = await handler(request)
+    if isinstance(result, ToolMessage) and result.status == "error":
         context.repairs += 1
         if context.repairs > context.max_repairs:
-            raise GoalStopped("The validation-repair allowance was reached") from exc
-        return ToolMessage(
-            content=f"Arguments failed validation: {exc}. Correct them using the "
-            "capability contract and known facts; do not invent values.",
-            tool_call_id=request.tool_call["id"],
-            status="error",
-        )
+            raise GoalStopped("The validation-repair allowance was reached")
+    return result
 
 
 def build_agent(settings: Settings, checkpointer: Any, model: Any = None) -> Any:

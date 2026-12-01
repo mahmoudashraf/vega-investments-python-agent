@@ -113,7 +113,21 @@ async def execute(
         }
     if response.status_code != 200:
         raise GoalStopped("Business service unavailable; saved state must be checked")
-    result: dict[str, Any] = response.json()
+    try:
+        result: dict[str, Any] = response.json()
+    except ValueError as exc:
+        raise GoalStopped(
+            "The operation returned an unreadable result. Inspect saved state; "
+            "do not repeat an uncertain write."
+        ) from exc
+    if (
+        not isinstance(result, dict)
+        or result.get("success") is not True
+        or not isinstance(result.get("data"), dict)
+    ):
+        raise GoalStopped(
+            "No usable business result was returned. Inspect saved state before retrying."
+        )
     context.tool_steps.append(
         {
             "action": action,
@@ -131,11 +145,13 @@ def build_tools() -> list[StructuredTool]:
 
         def adapter(name: str) -> Any:
             async def call(runtime: ToolRuntime[RunContext], **kwargs: Any) -> dict[str, Any]:
+                if not runtime.tool_call_id:
+                    raise GoalStopped("The tool invocation has no operation identity")
                 return await execute(
                     name,
                     {k: v for k, v in kwargs.items() if v is not None},
                     runtime.context,
-                    runtime.tool_call_id or "missing-id",
+                    runtime.tool_call_id,
                 )
 
             return call
