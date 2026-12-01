@@ -40,3 +40,19 @@ jobs:
           context: .
           push: true
           tags: ghcr.io/${{ github.repository }}:${{ github.sha }}
+      - name: Export private deployment image
+        env:
+          IMAGE: ghcr.io/${{ github.repository }}:${{ github.sha }}
+        run: |
+          docker pull "$IMAGE"
+          docker save "$IMAGE" -o /tmp/vega-python-agent.tar
+          cd /tmp
+          sha256sum vega-python-agent.tar > vega-python-agent.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: private-python-image-${{ github.sha }}
+          path: |
+            /tmp/vega-python-agent.tar
+            /tmp/vega-python-agent.sha256
+          retention-days: 7
+          compression-level: 1

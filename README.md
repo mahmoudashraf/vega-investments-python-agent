@@ -63,6 +63,12 @@ provider responses. See `VERIFICATION.md` for dated deployment evidence.
 
 CI runs lint, strict source typing, tests and builds an immutable SHA-tagged GHCR
 image. Single-worker hosting matches the in-process active-goal/cancellation map.
+CI also exports a private image archive/checksum so an authorized operator can
+load that exact image onto a host without publishing source or storing a broad
+GitHub token on the server. Coolify's supported local-image deployment path is
+used when a registry pull credential is unavailable; no build runs on serving
+hosts. Keep the current image and deployment receipt for rollback. Direct GHCR
+pulls later require a separately scoped `read:packages` credential.
 Business records and receipts persist in Node; Python checkpoints/usage have a
 separate volume. Active goals are not promised to resume after a process restart;
 users can inspect saved progress and ask again. Do not add a job scheduler just
