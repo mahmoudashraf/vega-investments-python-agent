@@ -27,6 +27,11 @@ class RunRequest(BaseModel):
     run_id: UUID
 
 
+class CancelRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    run_id: UUID
+
+
 def create_app(
     settings: Settings | None = None,
     agent_factory: Any = build_agent,
@@ -34,6 +39,11 @@ def create_app(
 ) -> FastAPI:
     settings = settings or Settings()  # type: ignore[call-arg]  # Loaded from the environment.
     active: dict[str, RunContext] = {}
+    cancelled_runs: dict[tuple[str, str], float] = {}
+
+    def prune_cancellations() -> None:
+        for key in [key for key, expiry in cancelled_runs.items() if expiry <= time.monotonic()]:
+            cancelled_runs.pop(key, None)
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> Any:
@@ -82,6 +92,9 @@ def create_app(
         x_vega_python_key: str | None = Header(default=None),
     ) -> dict[str, Any]:
         principal, grant = authorize(x_vega_python_key, authorization)
+        prune_cancellations()
+        if (principal.thread_id, str(body.run_id)) in cancelled_runs:
+            raise HTTPException(409, "This goal was cancelled before execution")
         if principal.thread_id in active or len(active) >= 2:
             raise HTTPException(409, "An AI goal is already running")
         context = RunContext(
@@ -111,6 +124,7 @@ def create_app(
                     config=config,
                     context=context,
                 )
+                context.check()
             answer = result.get("structured_response")
             if answer is None:
                 raise GoalStopped(
@@ -149,14 +163,18 @@ def create_app(
 
     @app.post("/v1/cancel")
     async def cancel(
+        body: CancelRequest,
         authorization: str | None = Header(default=None),
         x_vega_python_key: str | None = Header(default=None),
     ) -> dict[str, bool]:
         principal, _ = authorize(x_vega_python_key, authorization)
+        prune_cancellations()
+        # A short-lived in-memory marker closes cancellation-before-registration.
+        cancelled_runs[(principal.thread_id, str(body.run_id))] = time.monotonic() + 180
         context = active.get(principal.thread_id)
-        if context:
+        if context and context.run_id == str(body.run_id):
             context.cancelled.set()
-        return {"cancelRequested": context is not None}
+        return {"cancelRequested": True}
 
     return app
 
