@@ -69,6 +69,9 @@ GitHub token on the server. Coolify's supported local-image deployment path is
 used when a registry pull credential is unavailable; no build runs on serving
 hosts. Keep the current image and deployment receipt for rollback. Direct GHCR
 pulls later require a separately scoped `read:packages` credential.
+Configure Coolify health type `cmd` with
+`/app/.venv/bin/python -m vega_agent.healthcheck`. Its default HTTP probe assumes
+curl/wget, which the minimal non-root Python image deliberately does not contain.
 Business records and receipts persist in Node; Python checkpoints/usage have a
 separate volume. Active goals are not promised to resume after a process restart;
 users can inspect saved progress and ask again. Do not add a job scheduler just
