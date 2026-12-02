@@ -6,7 +6,16 @@ build-backend = "hatchling.build"
 name = "vega-investments-python-agent"
 version = "0.1.0"
 description = "A scoped Python AI agent for the existing Vega onboarding demonstration"
+readme = "README.md"
 requires-python = ">=3.13,<3.14"
+authors = [{ name = "Mahmoud Elgammal" }]
+keywords = ["ai-agent", "langgraph", "langchain", "fastapi", "document-workflows"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.13",
+  "Typing :: Typed",
+]
 dependencies = [
   "fastapi>=0.120,<1",
   "uvicorn>=0.35,<1",
@@ -18,6 +27,14 @@ dependencies = [
   "langchain-openai>=1,<2",
   "langgraph-checkpoint-sqlite>=3.0.1,<4",
 ]
+
+[project.scripts]
+vega-agent = "vega_agent.app:serve"
+
+[project.urls]
+Repository = "https://github.com/mahmoudashraf/vega-investments-python-agent"
+Issues = "https://github.com/mahmoudashraf/vega-investments-python-agent/issues"
+Documentation = "https://github.com/mahmoudashraf/vega-investments-python-agent/blob/main/docs/architecture.md"
 
 [dependency-groups]
 dev = ["pytest>=8,<10", "pytest-asyncio>=1,<2", "ruff>=0.12,<1", "mypy>=1.15,<2"]

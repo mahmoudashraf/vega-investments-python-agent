@@ -1,0 +1,11 @@
+title = "Vega repository secret scanning"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Exact nonfunctional service-key placeholder in the original example history"
+condition = "AND"
+paths = ['''(^|/)\.env\.example$''']
+regexTarget = "secret"
+regexes = ['''^replace-with-a-unique-at-least-32-character-secret$''']

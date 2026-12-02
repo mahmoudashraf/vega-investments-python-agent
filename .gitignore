@@ -11,3 +11,12 @@ verification/
 *.sqlite*
 *.pem
 dist/
+build/
+*.egg-info/
+*.key
+*.p12
+*.pfx
+.coverage
+.coverage.*
+htmlcov/
+.DS_Store

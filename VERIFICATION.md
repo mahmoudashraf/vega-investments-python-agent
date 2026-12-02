@@ -1,24 +1,47 @@
-# Verification - 1 December 2026
+# Verification
 
-## Status
+## Publication Preparation - 2 December 2026
+
+The source-publication changes add documentation, package metadata, a CLI entry
+point, a typing marker, packaging tests and pinned CI/secret checks. They do not
+change the qualified agent's reasoning, authority, model, budgets or running host.
+Publishing source or a new CI image does not mean that image has been deployed.
+
+Local qualification passes Ruff, format checks, strict mypy, 29 Python tests and
+wheel/source builds. All 15 Python examples in the beginner learning guide also
+execute successfully without provider calls. An audit of 69 locked production
+and development dependencies found no known advisories at the time of review;
+that is not a guarantee against unknown vulnerabilities.
+
+The pre-publication review scanned the complete available Git history, additional
+local Git objects and the six existing Actions logs. The nine existing CI
+artifacts were also inspected: image application sources matched their exact Git
+commits and contained no configured runtime credential variables or private data
+paths; build-record scanner matches were official Python public signing-key
+fingerprints, checked against the upstream Dockerfile. One historical example
+service-key string was a literal nonfunctional placeholder, not a credential.
+The narrowly scoped exact-string allowance is recorded in `.gitleaks.toml`;
+current examples leave required secrets blank. No real credential was identified
+in those scans. Source-public visibility does not grant an open-source license.
+
+The following is a dated summary of earlier live qualification, not a fresh
+live test of the publication changes. Operational identifiers and temporary
+video addresses are intentionally not repeated in the current public guide.
+
+## Live Qualification - 1 December 2026
 
 AI-only implementation and its run-specific cancellation hardening are deployed
 and live-qualified. Delivered images were not labelled deployed before native
 job/health verification passed.
 
-## Current Qualified Deployment
+## Qualified Integration
 
-- Same staging web application:
-  https://vega-investments-demo.46.224.145.148.sslip.io, existing private admission code.
-- Python code/image `51e0cd940476ba3a23fe4bf4a7ed72dbdfb5205b`, CI46753840790
-  success; native job `kt3wk0occa1qcz4s5t3puizq` finished and health/TLS passed.
-- Existing Node/React app `096bd0f317510f9c00fa7516db53e1da782c011c`, CI46756357980
-  success, native `b77prmdjpm7qjmlbv80pvomn` healthy. Same business database,
-  documents, forms and validation operations. No Python business rewrite.
-- The other experience uses production AI Fabric Brain `dep-98994a4f`, published
-  version `ver-8d94fad9`, release `rel-d078bda5` APPLIED_VERIFIED/PASSED. Normal
-  configuration export/import was exercised; target authority and secrets were
-  rebound, not copied. Original staging Brain retained for rollback.
+- Python code/image `51e0cd940476ba3a23fe4bf4a7ed72dbdfb5205b` passed CI,
+  native deployment, health and TLS checks on the existing demonstration host.
+- The existing Node/React application retained its business database, documents,
+  forms and validation operations. There was no Python business-backend rewrite.
+- A separate AI Fabric experience was also qualified against the same business
+  application. It is not part of this Python agent's reasoning path.
 - Fixed GPT-5.4 snapshot `gpt-5.4-2026-03-05`, 2,048 output tokens, 115-second
   goal, 40 internal model calls and 12 tool-validation repairs. Separate USD3
   persistent service spending guard; no usage reset or Build with AI allowance.
@@ -57,7 +80,7 @@ answer replacement or keyword-based suppression was introduced.
   state and both histories remained unchanged.
 - The existing 21-case AI Fabric standard-runtime/receiver matrix passed too.
   No Java private authority was given to Python or model-editable parameters.
-- Current source has 27 passing Python tests, strict mypy/Ruff and wheel build.
+- That release had 27 passing Python tests, strict mypy/Ruff and wheel build.
   They cover native read/repair/write/follow-up iteration, argument schemas,
   canceled goals, pre-registration cancellation, interrupted tool protocol,
   unreadable/uncertain write outcomes, no blind write replay and persistent usage.
@@ -98,16 +121,12 @@ conflict detector, draft version lock, merge coordinator or override approval.
 Both engines read and update the same authoritative business records directly;
 short atomic/idempotent saves and request/cancel/security/budget guards remain.
 
-## Demonstration
+## Demonstration And Limits
 
-[Phone-ready Python film](https://tcp-wants-demo-conversation.trycloudflare.com/player.html?video=python):
-53 seconds, real three-turn PDF journey and saved forms, mouse highlights,
-original speed, chapter navigation, no voiceover. Playback/seek/nonblank pixel
-checks passed at 390/1280 and MP4 byte ranges returned HTTP206. Earlier staging films
-were retained unchanged. The link is temporary, unlisted but not authenticated;
-the host Mac, gallery and tunnel must remain online.
+A recorded three-turn PDF journey showed actual saved forms, with mouse
+highlights and phone/desktop playback checks. The recording and raw synthetic
+acceptance evidence are maintained separately by the demonstration owner;
+no temporary tunnel or operational access link is required to study this repo.
 
-The presenter guide and raw ignored synthetic evidence live with the existing
-demo's `DEMONSTRATION_GUIDE.md` / `verification/` directory in TheBaseRepo.
 This finite qualification is not a guarantee of deterministic model reasoning,
 financial compliance, durable background goals, OCR or malware scanning.
